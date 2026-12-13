@@ -1,20 +1,21 @@
+
 import React from 'react';
 import { useAppContext } from '../context/AppContext';
 import { formatINR } from '../utils/currency';
 
 const Orders = () => {
-  const { orders } = useAppContext();
+  const { orders = [] } = useAppContext();
 
   return (
     <div className="container" style={{ padding: '2rem' }}>
       <h2 style={{ marginBottom: '2rem' }}>📦 Your Orders</h2>
 
-      {orders.length === 0 ? (
+      {!orders || orders.length === 0 ? (
         <p>You haven't placed any orders yet.</p>
       ) : (
-        orders.map(order => (
+        orders.map((order, index) => (
           <div
-            key={order.id}
+            key={order._id || order.id || index}
             style={{
               background: '#fff',
               padding: '1rem',
@@ -23,17 +24,19 @@ const Orders = () => {
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
             }}
           >
-            <h4>Order ID: {order.id.slice(0, 8)}</h4>
+            <h4>
+              Order ID: {(order._id || order.id || 'N/A').toString().slice(0, 8)}
+            </h4>
 
             <p style={{ color: '#666' }}>
-              📅 {order.orderedAt}
+              📅 {order.orderedAt || order.createdAt || 'Date unavailable'}
             </p>
 
             <hr style={{ margin: '1rem 0' }} />
 
-            {order.items.map(item => (
+            {(order.items || []).map((item, i) => (
               <div
-                key={item.id}
+                key={item._id || item.id || i}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -43,7 +46,7 @@ const Orders = () => {
               >
                 <img
                   src={item.image}
-                  alt={item.name}
+                  alt={item.name || 'Product'}
                   style={{
                     width: '80px',
                     height: '100px',
@@ -61,14 +64,12 @@ const Orders = () => {
                     Qty: {item.quantity}
                   </p>
 
-                  <p
-                    style={{
-                      color: '#e91e63',
-                      fontWeight: 'bold',
-                      margin: 0
-                    }}
-                  >
-                    {formatINR(item.price)}
+                  <p style={{
+                    color: '#e91e63',
+                    fontWeight: 'bold',
+                    margin: 0
+                  }}>
+                    {formatINR(item.price || 0)}
                   </p>
                 </div>
               </div>
@@ -76,13 +77,11 @@ const Orders = () => {
 
             <hr />
 
-            <h3
-              style={{
-                textAlign: 'right',
-                color: '#222'
-              }}
-            >
-              Total: {formatINR(order.total)}
+            <h3 style={{
+              textAlign: 'right',
+              color: '#222'
+            }}>
+              Total: {formatINR(order.total || 0)}
             </h3>
           </div>
         ))
